@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#FFF6EC">
+  <title>Sana bir şey getirdim 💌</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='88'%3E%F0%9F%90%B0%3C/text%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Baloo+2:wght@500;600;700&family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="locked">
+
+  <div class="bg-float" id="bgFloat" aria-hidden="true"></div>
+
+  <!-- 1. Açılış -->
+  <div class="intro" id="intro">
+    <div class="intro-stage">
+      <div class="intro-bunny">
+        <p class="bubble intro-bubble" id="introBubble"></p>
+        <div class="bunny-slot" data-bunny></div>
+      </div>
+      <div class="intro-env">
+        <button class="envelope" id="envelope" type="button" aria-label="Zarfı aç">
+          <span class="env-back"></span>
+          <span class="env-paper"><i>♥</i></span>
+          <span class="env-front"></span>
+          <span class="env-flap"></span>
+          <i class="seal">♥</i>
+        </button>
+        <p class="intro-hint" id="introHint"></p>
+      </div>
+    </div>
+  </div>
+
+  <main class="site" id="site" inert>
+
+    <!-- 2. Mektup -->
+    <section class="sec letter" id="letter">
+      <div class="letter-grid">
+        <div class="letter-bunny"><div class="bunny-slot" data-bunny></div></div>
+        <article class="paper" id="paper" tabindex="0" aria-label="Mektup">
+          <p class="paper-text" id="paperText" aria-hidden="true"><span id="typed"></span><span class="caret" id="caret"></span><span class="rest" id="rest"></span></p>
+          <p class="sr-only" id="letterFull"></p>
+          <p class="paper-sign" id="paperSign"></p>
+          <p class="paper-skip" id="paperSkip"></p>
+        </article>
+      </div>
+      <button class="scroll-hint" id="scrollHint" type="button"></button>
+    </section>
+
+    <!-- 3. Not butonu -->
+    <section class="sec notes" id="notes">
+      <div class="notes-grid">
+        <div class="notes-bunny">
+          <p class="bubble" id="bubble" role="status" aria-live="polite"></p>
+          <div class="bunny-slot" id="noteBunny" data-bunny></div>
+        </div>
+        <div class="notes-copy">
+          <h2 id="notesTitle"></h2>
+          <p class="sub" id="notesSub"></p>
+          <button class="btn btn-big" id="noteBtn" type="button"></button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. Kuponlar -->
+    <section class="sec coupons" id="couponsSec" hidden>
+      <h2 id="couponsTitle"></h2>
+      <p class="sub" id="couponsSub"></p>
+      <div class="coupon-list" id="couponList"></div>
+    </section>
+
+    <!-- 5. Fotoğraflar -->
+    <section class="sec photos" id="photosSec" hidden>
+      <h2 id="photosTitle"></h2>
+      <p class="sub" id="photosSub"></p>
+      <ul class="board" id="board"></ul>
+    </section>
+
+    <!-- 6. Video -->
+    <section class="sec video" id="videoSec" hidden>
+      <h2 id="videoTitle"></h2>
+      <p class="sub" id="videoSub"></p>
+      <div class="video-frame">
+        <video id="video" controls playsinline preload="metadata"></video>
+      </div>
+    </section>
+
+    <!-- 7. Kapanış -->
+    <section class="sec closing" id="closing">
+      <div class="closing-bunny"><div class="bunny-slot" data-bunny="heart"></div></div>
+      <p class="closing-text" id="closingText"></p>
+      <p class="closing-name" id="closingName"></p>
+      <a class="btn" id="waBtn" href="#" target="_blank" rel="noopener noreferrer" hidden></a>
+    </section>
+
+    <!-- 8. Ortak not panosu -->
+    <section class="sec board-sec" id="boardSec" hidden>
+      <h2 id="boardTitle"></h2>
+      <p class="sub" id="boardSub"></p>
+      <div class="compose">
+        <div class="who">
+          <span class="who-label" id="whoLabel">Kim yazıyor?</span>
+          <div class="who-btns" role="radiogroup" aria-labelledby="whoLabel">
+            <button type="button" class="who-btn" data-who="me" role="radio" aria-checked="false"></button>
+            <button type="button" class="who-btn" data-who="you" role="radio" aria-checked="false"></button>
+          </div>
+        </div>
+        <label class="sr-only" for="boardText">Notun</label>
+        <textarea id="boardText" maxlength="300" rows="3"></textarea>
+        <div class="compose-row">
+          <span class="board-count" id="boardCount">0 / 300</span>
+          <span class="board-err" id="boardErr" role="alert"></span>
+          <button class="btn" id="boardSend" type="button"></button>
+        </div>
+      </div>
+      <p class="board-status" id="boardStatus" role="status"></p>
+      <ul class="wall" id="wall"></ul>
+    </section>
+
+  </main>
+
+  <!-- Ses aç/kapa -->
+  <button class="sound-btn" id="soundBtn" type="button" aria-pressed="true" aria-label="Sesi kapat"><span aria-hidden="true">🔊</span></button>
+
+  <!-- Saklı tavşan -->
+  <button class="secret" id="secret" type="button" aria-label="Küçük bir tavşan"><span class="secret-slot" data-bunny></span></button>
+
+  <div class="modal" id="secretModal" hidden role="dialog" aria-modal="true" aria-labelledby="secretTitle">
+    <div class="modal-card">
+      <h3 id="secretTitle"></h3>
+      <p id="secretMsg"></p>
+      <button class="btn" id="secretClose" type="button"></button>
+    </div>
+  </div>
+
+  <!-- Fotoğraf büyütme -->
+  <div class="lightbox" id="lightbox" hidden role="dialog" aria-modal="true" aria-label="Fotoğraf">
+    <button class="lb-btn lb-close" id="lbClose" type="button" aria-label="Kapat">×</button>
+    <button class="lb-btn lb-prev" id="lbPrev" type="button" aria-label="Önceki fotoğraf">‹</button>
+    <figure>
+      <img id="lbImg" alt="">
+      <figcaption id="lbCap"></figcaption>
+    </figure>
+    <button class="lb-btn lb-next" id="lbNext" type="button" aria-label="Sonraki fotoğraf">›</button>
+  </div>
+
+  <script src="content.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
