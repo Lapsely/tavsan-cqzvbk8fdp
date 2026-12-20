@@ -512,7 +512,7 @@
   /* ------------------------------------------------------------------
      4. Kupon kitapçığı (localStorage'da saklanır)
   ------------------------------------------------------------------ */
-  var STORE_KEY = 'tavsan-kuponlari-v1';
+  var STORE_KEY = 'tavsan-kuponlari-v2';
   function loadUsed() {
     try { return JSON.parse(localStorage.getItem(STORE_KEY) || '{}') || {}; } catch (e) { return {}; }
   }

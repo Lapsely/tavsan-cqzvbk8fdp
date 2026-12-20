@@ -80,7 +80,7 @@ Sonra tarayıcıda `http://localhost:8000` adresini aç. Durdurmak için `Ctrl +
 Kontrol listesi:
 - `F12` → üstteki telefon/tablet simgesi → "Dimensions" kısmına 1920×1080, sonra 1366×768 yazıp bak.
 - Tab ile gezin, Enter ile zarfı aç, büyüttüğün fotoğrafı Esc ile kapat.
-- Kuponları sıfırlamak için: `F12` → Application → Local Storage → `tavsan-kuponlari-v1` sil (ya da Console'a `localStorage.clear()` yaz).
+- Kuponları sıfırlamak için: `F12` → Application → Local Storage → `tavsan-kuponlari-v2` sil (ya da Console'a `localStorage.clear()` yaz).
 
 ## 5. GitHub Pages'e yüklemek (adım adım)
 
