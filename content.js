@@ -48,7 +48,11 @@ window.CONTENT = {
     "Kavuşacağımız günü sayıyorum.",
     "Bir tavşandan daha tatlı olduğunu söylemiş miydim? Şimdi söyledim.",
     "Canın sıkılınca bu butona basmayı unutma. Ben hep burada olacağım.",
-    "Sen çok güzel bir insansın ve seni çok seviyorum."
+    "Sen çok güzel bir insansın ve seni çok seviyorum.",
+    "Gözlerini kapat, şimdi sana sımsıkı sarıldığımı düşün.",
+    "Dünyanın en güzel gülüşü sende, saklama onu.",
+    "Bir kere daha bas, sana bir öpücük borçluyum.",
+    "Sen benim en sevdiğim tesadüfsün."
   ],
 
   /* ---------- Kupon kitapçığı ---------- */
