@@ -52,7 +52,9 @@ window.CONTENT = {
     "Gözlerini kapat, şimdi sana sımsıkı sarıldığımı düşün.",
     "Dünyanın en güzel gülüşü sende, saklama onu.",
     "Bir kere daha bas, sana bir öpücük borçluyum.",
-    "Sen benim en sevdiğim tesadüfsün."
+    "Sen benim en sevdiğim tesadüfsün.",
+    "Panpinipon sana uzaktan kocaman bir öpücük yolladı.",
+    "Seninle konuşmak günümün en güzel anı."
   ],
 
   /* ---------- Kupon kitapçığı ---------- */
