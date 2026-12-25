@@ -38,9 +38,10 @@
     var on = C.sound !== false;
     try { var saved = localStorage.getItem(KEY); if (saved !== null) on = saved === '1'; } catch (e) {}
     var ctx = null, master = null, noiseBuf = null;
+    var hushed = false;                    // karanlık sahnede efektler susar, sadece şarkı çalar
 
     function ready() {
-      if (!on) return null;
+      if (!on || hushed) return null;
       if (!ctx) {
         var AC = window.AudioContext || window.webkitAudioContext;
         if (!AC) return null;
@@ -92,7 +93,9 @@
     }
 
     return {
+      tone: tone, noise: noise, bell: bell,   // gift.js de kullanıyor
       isOn: function () { return on; },
+      hush: function (v) { hushed = !!v; },
       set: function (v) {
         on = !!v;
         try { localStorage.setItem(KEY, on ? '1' : '0'); } catch (e) {}
@@ -413,6 +416,7 @@
       setTimeout(function () {
         intro.remove();
         $('secret').classList.add('show');
+        document.dispatchEvent(new Event('tavsan-acildi'));
         startLetter();
       }, reduceMotion ? 50 : 650);
     }, reduceMotion ? 200 : 1500);
@@ -979,7 +983,7 @@
       }
       // boş bir yere tıklanınca minik kalpler
       if (reduceMotion || !opened) return;
-      if (e.target.closest('button, a, video, .paper, .lightbox, .modal, input, textarea, .compose, .sticky')) return;
+      if (e.target.closest('button, a, video, .paper, .lightbox, .modal, input, textarea, .compose, .sticky, .gift, .msg-pop')) return;
       for (var i = 0; i < 5; i++) {
         var a = rand(0, Math.PI * 2);
         spark(e.clientX, e.clientY, Math.cos(a) * rand(20, 45), Math.sin(a) * rand(20, 45) - 20, rand(12, 18));
@@ -1100,4 +1104,7 @@
   setupReveals();
   if (finePointer) window.addEventListener('pointermove', onPointerMove, { passive: true });
   document.addEventListener('keydown', onKey);
+
+  // gift.js (karanlık sahne) bunları kullanır
+  window.TAVSAN = { Sound: Sound, bunnySVG: bunnySVG, setText: setText, hop: hop, reduceMotion: reduceMotion };
 })();

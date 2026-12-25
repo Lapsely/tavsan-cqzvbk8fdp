@@ -143,6 +143,28 @@ window.CONTENT = {
     }
   },
 
+  /* ---------- Sağ alttaki tavşan: karanlıkta mektup, güller ve buket ----------
+     letter boşsa sağ alttaki tavşan hiç görünmez.
+     Paragraf arası için \n\n yaz.
+     Mektubu değiştirince id'yi 1 artır: "1" bildirimi yeniden çıkar. */
+  gift: {
+    id: 1,
+    tease: "Pişt, bi bakar mısın?",
+    teaseButton: "Mesaja git",
+    say: "Sana bi mesaj getirdim",
+    letter: "Güzelim,\n\nBugün tüm gün sabah söylediklerini düşündüm. Sadece onları değil, seni de düşündüm. Düşündüklerimi sana da söylemek istedim.\n\nÖncelikle dün için senden özür dilerim. Senin yanındayken bazen salaklaşabiliyorum. Bazen ne diyeceğimi bilemiyorum. Kilitlenip kalıyorum öyle. Söylediklerime dikkat etmeye çalışıyorum ama bazen unutuyorum ve saçmalayabiliyorum. Seni gerçekten çok seviyorum. İnsan sevdiğinin yanında saçmalar derlermiş, doğruymuş, bunu öğrendim. Ama bu böyle davranacağım anlamına gelmiyor tabii ki de. Bunun farkındayım. Dikkat ediyorum. Çabalıyorum. Uğraşıyorum.\n\nBelki yazı yazma konusunda iyi değilimdir ama içimdekileri sana anlatmak isterim.\n\nHayatıma girdiğinden beri ben ve hayatım çok değişti. Artık dünyaya farklı bir gözle bakıyorum. Tüm gün seni düşünüyorum. Seninle konuşmak bile çok iyi geliyor. Mesela bugün seninle konuştuğumuzda yüzüm hemen gülmeye başladı. Yani ne diyeceğimi bilmiyorum ama iyi ki hayatımdasın. İyi ki varsın.\n\nBundan sonra da hareketlerime daha dikkat edicem, buna emin olabilirsin.\n\nSevgili tavşanın panpinipon",
+    letterEnd: "Sana bir hediyem var",
+    speed: 45,                           // bir harfin süresi (milisaniye). Büyüdükçe yavaşlar
+    hint: "bir yere dokun",
+    tag: "Senin için",
+    wish: "Dünyanın en güzel ve tatlı kızına",   // sonuna beyaz kalp kendiliğinden gelir
+    exit: "Siteye dön",
+    music: "sarki.mp3",                  // arka plan şarkısı: dosyayı music/ klasörüne koy, adını yaz ("sarki.mp3"). Boşsa şarkı yok
+    soundEffects: false,                 // karanlık sahnede tıkırtı, zil gibi efektler. false: sadece şarkı
+    musicVolume: 0.03,                   // 0 ile 1 arası
+    words: ["tatlım", "panpinipon", "güzelim"]   // tavşanı, gülleri ve buketi ören kelimeler
+  },
+
   /* ---------- Saklı tavşan ---------- */
   secretTitle: "Beni buldun! 🐰",
   secretMessage: "Gizli mesaj: Seni her şeyden çok seviyorum tatlım. Bunu hep hatırla.",

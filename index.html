@@ -130,6 +130,30 @@
   <!-- Saklı tavşan -->
   <button class="secret" id="secret" type="button" aria-label="Küçük bir tavşan"><span class="secret-slot" data-bunny></span></button>
 
+  <!-- Mesaj getiren tavşan (sağ alt) -->
+  <button class="msg-bunny" id="msgBunny" type="button" aria-expanded="false" aria-controls="msgPop" hidden>
+    <span class="msg-slot" data-bunny></span>
+    <span class="msg-badge" id="msgBadge" aria-hidden="true">1</span>
+  </button>
+  <div class="msg-pop" id="msgPop" role="dialog" aria-labelledby="msgTease" hidden>
+    <p id="msgTease"></p>
+    <button class="btn" id="msgGo" type="button"></button>
+  </div>
+
+  <!-- Karanlık sahne: harflerden tavşan, mektup, gül bahçesi, buket (gift.js) -->
+  <div class="gift" id="gift" role="dialog" aria-modal="true" aria-label="Sana bir mesaj var" tabindex="-1" hidden>
+    <canvas id="giftCanvas" aria-hidden="true"></canvas>
+    <p class="gift-say" id="giftSay" role="status"></p>
+    <div class="gift-letter" id="giftLetter">
+      <p class="sr-only" id="giftLetterFull"></p>
+      <div class="gift-text" id="giftText" aria-hidden="true"></div>
+    </div>
+    <div class="gift-tag" id="giftTag"><span></span></div>
+    <p class="gift-hint" id="giftHint"></p>
+    <p class="gift-wish" id="giftWish"></p>
+    <button class="gift-exit" id="giftExit" type="button"></button>
+  </div>
+
   <div class="modal" id="secretModal" hidden role="dialog" aria-modal="true" aria-labelledby="secretTitle">
     <div class="modal-card">
       <h3 id="secretTitle"></h3>
@@ -151,5 +175,6 @@
 
   <script src="content.js"></script>
   <script src="script.js"></script>
+  <script src="gift.js"></script>
 </body>
 </html>

@@ -6,6 +6,7 @@ Saf HTML + CSS + JavaScript. Kurulum, derleme ya da paket gerekmez.
 index.html          sayfa iskeleti
 style.css           görünüm
 script.js           davranışlar (tavşan, mektup, kuponlar…)
+gift.js             sağ alttaki tavşanın karanlık sahnesi (mektup, gül bahçesi, buket)
 content.js          ← BÜTÜN METİNLER BURADA, sadece bunu düzenle
 images/             fotoğraflar
 videos/             video (örn. origami tavşan stop-motion)
@@ -30,6 +31,7 @@ optimize-images.ps1 fotoğraf küçültme scripti
 | `closing`, `myName` | Kapanış cümlesi ve imzan |
 | `whatsappNumber` | Numaran, ülke koduyla: `905321234567`. Boşsa buton gizlenir |
 | `secretMessage` | Saklı tavşanı bulunca çıkan gizli mesaj |
+| `gift` | Sağ alttaki tavşanın getirdiği mektup ve buket (aşağıda 8. bölüm) |
 | `board` | En alttaki ortak not panosu (aşağıda 7. bölüm) |
 
 Metnin herhangi bir yerine 🐰 yazarsan sitede o emoji yerine minik pembe bir tavşan kafası çizilir.
@@ -158,9 +160,27 @@ Bilmen gerekenler:
 - Ücretsiz plan günde 50.000 okuma ve 20.000 yazmaya izin veriyor. İki kişi için bitmesi imkânsız.
 - Firebase olmadan denemek istersen `board.demo: true` yap: notlar sadece o bilgisayarda saklanır. Göndermeden önce `false`'a geri al.
 
+## 8. Sağ alttaki tavşan: mektup ve gül buketi
+
+`content.js` içindeki `gift` bölümü:
+
+| Alan | Ne işe yarar |
+|---|---|
+| `letter` | Mektubun yazısı. Paragraf arası için `\n\n`. Boş bırakırsan tavşan hiç görünmez |
+| `letterEnd` | Mektubun en sonunda büyük çıkan cümle |
+| `id` | Yeni mektup yazınca 1 artır, "1" bildirimi yeniden çıkar |
+| `speed` | Harf başına milisaniye. Büyüdükçe yazı yavaşlar |
+| `tag`, `wish` | Buketin etiketi ve altındaki yazı (beyaz kalp kendiliğinden gelir) |
+| `words` | Tavşanı, gülleri ve buketi ören kelimeler |
+| `music`, `musicVolume` | Arka plan şarkısı. `music` adında bir klasör aç, mp3'ü içine koy, adını yaz: `music: "sarki.mp3"` |
+
+Mektup ilk okunuşta atlanamaz. Sonraki açılışlarda yazı hazır gelir.
+İlk hâlini yeniden görmek için: `F12` → Application → Local Storage → `tavsan-mesaj-1` sil, sayfayı yenile.
+
 ## Sesler ve animasyonlar
 
-- Ses dosyası yok. Bütün sesler (zarf hışırtısı, not düğmesinde kalimba "tiriring"i, tavşan zıplarken "fiyuuv" ve minik zil, kupon yırtılma, kalp yağmurunda zil, daktilo tıkırtısı, panoya not asınca "pıt") tarayıcının kendi ses motoruyla üretiliyor.
+- Karanlık sahnede ses efektleri susar, sadece şarkı çalar. Orada da efekt istersen `content.js` içindeki `gift` bölümünde `soundEffects: true` yap.
+- Efektler için ses dosyası yok. Hepsi (zarf hışırtısı, not düğmesinde kalimba "tiriring"i, tavşan zıplarken "fiyuuv" ve minik zil, kupon yırtılma, kalp yağmurunda zil, daktilo tıkırtısı, panoya not asınca "pıt") tarayıcının kendi ses motoruyla üretiliyor.
 - Tarayıcılar sayfa açılır açılmaz ses çalmaya izin vermez. Sesler zarfa tıklayınca başlar.
 - Sağ üstteki 🔊 düğmesiyle ses açılıp kapanır, tercih hatırlanır. Site sessiz başlasın istersen `content.js` içinde `sound: false` yap.
 - Tavşanlar nefes alıyor, kendi kendine zıplıyor, kafalarından kalp çıkarıyor, dokununca hoplıyor. Boş bir yere tıklayınca minik kalpler açıyor. Bölümlere gelince başlıklar jöle gibi sallanıyor, kuponlar ve fotoğraflar sırayla zıplayarak geliyor.
