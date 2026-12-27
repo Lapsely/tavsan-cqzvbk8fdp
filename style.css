@@ -1159,6 +1159,29 @@ body.gift-open .sound-btn { z-index: 110; background: rgba(40, 18, 32, .7); bord
 .gift-exit.on:hover, .gift-exit.on:focus-visible { opacity: 1; transition-duration: .2s; }
 .gift :focus-visible { outline-color: #FFD3E2; }
 
+/* ============ Geçmiş mesajlar ============ */
+.past { text-align: center; }
+.past-list { list-style: none; margin: 1.6em 0 0; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 22px; }
+.past-card { display: grid; justify-items: center; gap: 6px; width: 230px; padding: 26px 20px 22px; border: 3px solid var(--blush); border-radius: 26px; background: var(--white); color: inherit; font: inherit; cursor: pointer; box-shadow: var(--shadow-lift); transition: transform .3s var(--ease-pop); }
+.past-card:hover { transform: translateY(-6px) rotate(-1deg); }
+.past-card strong { font-family: var(--f-display); font-size: 1.25rem; line-height: 1.25; }
+.past-card span { font-size: .95rem; opacity: .75; }
+.past-card span:empty { display: none; }
+.past-env { display: grid; place-items: center; width: 62px; height: 62px; margin-bottom: 6px; border-radius: 50%; background: #1B0813; color: #FF8FB6; font-style: normal; font-size: 1.7rem; box-shadow: 0 0 20px rgba(232, 115, 155, .5); }
+.past-card.gece .past-env { background: #14123A; color: #FFEBB0; box-shadow: 0 0 20px rgba(130, 145, 255, .55); }
+
+/* ============ Yıldızların altında (gece.js) ============ */
+.msg-old { display: block; margin: 12px auto 0; padding: 4px 8px; border: 0; background: none; color: inherit; opacity: .7; font: 600 .92rem var(--f-body); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.msg-old[hidden] { display: none; }
+.msg-old:hover { opacity: 1; }
+.gece-say { left: 0; top: 0; width: max-content; max-width: min(380px, calc(100vw - 40px)); border-color: rgba(170, 184, 255, .65); border-radius: 26px 26px 6px 26px; box-shadow: 0 0 34px rgba(130, 145, 255, .30); background: rgba(20, 16, 44, .86); transform-origin: 100% 100%; pointer-events: none; }
+.gece-say.kiz { border-color: rgba(247, 180, 205, .7); border-radius: 26px 26px 26px 6px; box-shadow: 0 0 34px rgba(232, 115, 155, .35); background: rgba(44, 14, 33, .86); transform-origin: 0 100%; }
+.gece-say p { margin: 0; }
+.gece-say .w { display: inline-block; white-space: nowrap; }
+.gece-say .c { opacity: 0; transition: opacity .3s ease; }
+.gece-say .c.on { opacity: 1; }
+.gift.gece .gift-wish { bottom: 5vh; text-shadow: 0 0 6px #0b0714, 0 0 18px #0b0714, 0 0 26px rgba(255, 140, 180, .8); }
+
 /* ============ Dar ekranlar (tablet / telefon) ============ */
 @media (max-width: 860px) {
   body { font-size: 17px; }
@@ -1183,6 +1206,7 @@ body.gift-open .sound-btn { z-index: 110; background: rgba(40, 18, 32, .7); bord
   .msg-pop { right: 14px; bottom: 98px; }
   .gift-letter { top: 41%; max-height: 64vh; }
   .gift-say { font-size: 1.25rem; padding: 13px 20px; }
+  .gift-say.gece-say { border-radius: 22px; transform-origin: 50% 100%; }
 }
 
 /* ============ Hareket azaltma ============ */

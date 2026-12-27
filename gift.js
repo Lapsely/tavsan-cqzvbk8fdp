@@ -85,7 +85,7 @@
 
   // Rüzgâr alanı. windAt() ile birebir aynı kalmalı, yoksa güller saplarından kayar.
   var VS_GEN = COMMON +
-    'attribute vec3 aPos,aCol; attribute vec4 aMisc; uniform float uGrow; uniform vec4 uWind;' +
+    'attribute vec3 aPos,aCol; attribute vec4 aMisc; uniform float uGrow,uSway; uniform vec4 uWind;' +
     'vec2 wind(vec2 p){' +
     '  float h=max(0.,p.y+1.12),x=p.x;' +
     '  float a=.5*sin(uTime*1.1-x*2.1)+.3*sin(uTime*1.9-x*3.7+1.3)+.2*sin(uTime*.53+x*1.2);' +
@@ -96,9 +96,10 @@
     '}' +
     'void main(){' +
     '  float k=clamp((uGrow-aMisc.z)*7.,0.,1.);' +
-    '  vec4 p=uM*vec4(aPos,1.); if(uWind.x>0.) p.xy+=wind(p.xy); p.y-=(1.-k)*.03*(1.-uMesh);' +
+    '  vec3 q=aPos; q.x+=uSway*aPos.y*(sin(uTime*1.2+aPos.x*2.1+aPos.z*1.4)+.5*sin(uTime*2.7+aPos.x*5.));' +
+    '  vec4 p=uM*vec4(q,1.); if(uWind.x>0.) p.xy+=wind(p.xy); p.y-=(1.-k)*.03*(1.-uMesh);' +
     '  put(p,aMisc.w,aMisc.y*uSize);' +
-    '  if(k<=.7*uMesh) gl_Position=vec4(2.,2.,2.,1.);' +
+    '  if(k<=.7*uMesh) gl_Position=vec4(2.,2.,2.,1.);' +                    // doğmamış harf hiç çizilmez
     '  float tw=mix(.88+.12*sin(uTime*2.2+aMisc.w*44.),1.,uMesh);' +
     '  vCol=vec4(aCol*uBright*tw,k*uFade); vG=aMisc.x;' +
     '}';
@@ -141,10 +142,13 @@
   var VS_Q = 'attribute vec2 aP; varying vec2 vT; void main(){ vT=aP*.5+.5; gl_Position=vec4(aP,0.,1.); }';
   var FS_BLUR = 'precision mediump float; varying vec2 vT; uniform sampler2D uT; uniform vec2 uD; void main(){' +
     'vec4 c=texture2D(uT,vT)*.227; c+=(texture2D(uT,vT+uD*1.38)+texture2D(uT,vT-uD*1.38))*.316; c+=(texture2D(uT,vT+uD*3.23)+texture2D(uT,vT-uD*3.23))*.0703; gl_FragColor=c; }';
-  var FS_OUT = 'precision mediump float; varying vec2 vT; uniform sampler2D uT,uB; uniform float uGlow,uAura; uniform vec2 uC; uniform float uAsp;' +
+  var FS_OUT = 'precision mediump float; varying vec2 vT; uniform sampler2D uT,uB; uniform float uGlow,uAura,uNight,uPan; uniform vec2 uC; uniform float uAsp;' +
     'float n(vec2 p){return fract(sin(dot(p,vec2(12.98,78.23)))*43758.5);}' +
     'void main(){ vec2 q=(vT-uC)*vec2(uAsp,1.); float d=length(q);' +
     'vec3 bg=vec3(.020,.008,.016)+vec3(.17,.035,.10)*uAura*exp(-d*d*4.5);' +
+    'float y=vT.y-uPan*.15; float m=(vT.y-uPan*.15-.76)-(vT.x-.5)*uAsp*.22;' +
+    'vec3 sky=mix(vec3(.105,.050,.150),vec3(.018,.014,.060),smoothstep(.42,1.,y))+vec3(.115,.070,.215)*exp(-m*m*42.)*(.75+.25*sin(vT.x*7.));' +
+    'bg=mix(bg,sky+vec3(.10,.03,.08)*uAura*exp(-d*d*5.),uNight);' +
     'vec4 s=texture2D(uT,vT); vec3 c=bg*(1.-s.a)+s.rgb+texture2D(uB,vT).rgb*uGlow; c+=(n(vT)-.5)*.008; gl_FragColor=vec4(c,1.); }';
 
   /* ------------------------------------------------------------------
@@ -309,7 +313,7 @@
     if (P === pRose) {
       gl.uniform1f(u.uOpen, o.open);
       gl.uniform3fv(u.uDeep, o.col[0]); gl.uniform3fv(u.uMid, o.col[1]); gl.uniform3fv(u.uTip, o.col[2]);
-    } else { gl.uniform1f(u.uGrow, o.grow === undefined ? 2 : o.grow); gl.uniform4f(u.uWind, o.wind || 0, lean.x, lean.y, lean.k); }
+    } else { gl.uniform1f(u.uGrow, o.grow === undefined ? 2 : o.grow); gl.uniform1f(u.uSway, o.sway || 0); gl.uniform4f(u.uWind, o.wind || 0, lean.x, lean.y, lean.k); }
   }
   function pass(P, list, mesh) {
     gl.useProgram(P.p);
@@ -319,7 +323,7 @@
     if (P.u.uAtlas) gl.uniform1i(P.u.uAtlas, 0);
     list.forEach(function (o) {
       if ((P === pRose) !== !!o.col) return;
-      if (o.fade !== undefined && o.fade <= .003) return;
+      if (o.fade !== undefined && o.fade <= .003 || o.grow !== undefined && o.grow <= 0) return;
       if (mesh && ((o.scatter || 0) > .08 || (o.fade !== undefined && o.fade < .6) || !o.g.mb)) return;
       bind(P, mesh ? o.g.mb : o.g.pb);
       setCommon(P, o, mesh);
@@ -334,7 +338,7 @@
     bind(P, quad);
     gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
   }
-  var glow = 1, aura = 0, auraY = .5;
+  var glow = 1, aura = 0, auraY = .5, nightK = 0, nightPan = 0;
   function draw(list) {
     gl.bindFramebuffer(gl.FRAMEBUFFER, rt.a.f);
     gl.viewport(0, 0, W, H);
@@ -360,6 +364,7 @@
     gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, rt.a.t);
     gl.uniform1i(pOut.u.uT, 0); gl.uniform1i(pOut.u.uB, 1);
     gl.uniform1f(pOut.u.uGlow, glow); gl.uniform1f(pOut.u.uAura, aura);
+    gl.uniform1f(pOut.u.uNight, nightK); gl.uniform1f(pOut.u.uPan, nightPan);
     gl.uniform2f(pOut.u.uC, .5, auraY); gl.uniform1f(pOut.u.uAsp, asp);
     full(pOut, null);
   }
@@ -374,10 +379,12 @@
     '.b-shine{fill:#fff}.b-lash{display:none}.b-nose{fill:#F0447F}.b-mouth{fill:none;stroke:#C2306A;stroke-width:3.6;stroke-linecap:round}.b-pad{fill:#FF9DBF}' +
     '.b-bow{fill:#F2558F;stroke:#D9568A;stroke-width:2}.b-bow-tail{fill:#D93E78}.b-bow-shine{fill:none;stroke:#FFD3E2;stroke-width:3}';
 
-  function layer(keep, q) {                  // SVG'nin bir parçasını piksel olarak okur
+  function layer(keep, q, type, dropSel) {                  // SVG'nin bir parçasını piksel olarak okur
     var box = document.createElement('div');
-    box.innerHTML = TV.bunnySVG('');
+    box.innerHTML = TV.bunnySVG(type || '');
     var svg = box.firstChild;
+    svg.setAttribute('viewBox', '0 0 200 254');
+    if (dropSel) svg.querySelectorAll(dropSel).forEach(function (e) { e.remove(); });
     svg.querySelectorAll('.b-shadow').forEach(function (e) { e.remove(); });
     if (keep) Array.prototype.slice.call(svg.children).forEach(function (e) { if (e.tagName !== 'defs' && !e.matches(keep)) e.remove(); });
     else svg.querySelectorAll('.ear,.eyes').forEach(function (e) { e.remove(); });
@@ -629,7 +636,7 @@
   /* ------------------------------------------------------------------
      Işıltılar: uçan güllerin arkasında kalan iz ve yerine oturunca saçılanlar
   ------------------------------------------------------------------ */
-  var SN = 560, sparks = null;
+  var SN = 1500, sparks = null;
   function makeSparks() {
     if (!sparks) {
       sparks = { data: new Float32Array(SN * 10), g: { pb: gl.createBuffer(), pn: SN, mb: null } };
@@ -638,11 +645,12 @@
     sparks.next = 0; sparks.list = [];
     for (var i = 0; i < SN; i++) sparks.list.push({ age: 9, life: 1 });
   }
-  function spark(p, v, life, size, col) {
+  function spark(p, v, life, size, col, glyph) {
     if (calm || !sparks) return;
     var o = sparks.list[sparks.next++ % SN], q = Math.random();
     o.x = p[0]; o.y = p[1]; o.z = p[2]; o.vx = v[0]; o.vy = v[1]; o.vz = v[2];
     o.age = 0; o.life = life; o.size = size; o.col = col; o.ph = q * 6; o.gl = q < .16 ? HEART : q < .5 ? STAR : DOT;
+    if (glyph !== undefined) o.gl = glyph;
     if (o.gl === DOT) o.size *= .42;
   }
   function burst(p, n, speed, col, size) {
@@ -661,7 +669,7 @@
       o.vx *= drag; o.vy = o.vy * drag - .07 * dt; o.vz *= drag;
       o.x += o.vx * dt; o.y += o.vy * dt; o.z += o.vz * dt;
       var b = smooth(0, .12, k) * (1 - k) * (1.15 + .45 * sin(o.age * 13 + o.ph));
-      sparks.data.set([o.x, o.y, o.z, o.col[0] * b, o.col[1] * b, o.col[2] * b, o.gl, o.size * (1 - k * .5), 0, i / SN], i * 10);
+      sparks.data.set([o.x, o.y, o.z, o.col[0] * b, o.col[1] * b, o.col[2] * b, o.gl, o.size * (1 - k * .5) * (nightK ? Math.min(1, b * 1.7) : 1), 0, i / SN], i * 10);
     });
     if (live) { gl.bindBuffer(gl.ARRAY_BUFFER, sparks.g.pb); gl.bufferSubData(gl.ARRAY_BUFFER, 0, sparks.data); }
     return live;
@@ -674,6 +682,8 @@
   var tag = $('giftTag'), wish = $('giftWish'), exitBtn = $('giftExit'), msgBtn = $('msgBunny'), pop = $('msgPop');
   var KEY = 'tavsan-mesaj-' + (G.id || 1), wasRead = false;
   try { wasRead = localStorage.getItem(KEY) === '1'; } catch (e) {}
+  var N = TV.gece ? window.CONTENT.gece : null, NKEY = 'tavsan-gece-' + (N && N.id || 1), nightRead = !N, mode = 'mektup', night = null, frameDt = 0;
+  if (N) try { nightRead = localStorage.getItem(NKEY) === '1'; } catch (e) {}
 
   var running = false, clock = 0, last = 0, scene = '', t0 = 0, jobs = [], wait = null;
   var chars = [], ci = 0, nextChar = 0, typing = false, gardenAt = -1, endAt = -1, bunnyIn = -1, bunnyOut = -1, envIn = -1, openAt = -1, hopAt = -9;
@@ -720,19 +730,25 @@
 
   /* arka plan şarkısı (content.js: gift.music). Sahneyle yavaşça açılır, siteye dönünce kısılır */
   var scrollY = 0, scrollGoal = 0;
-  var song = null, songTimer = 0, songLive = false, songEnd = false, songK = 0;
+  var song = null, songs = {}, songVol = .35, songTimer = 0, songLive = false, songEnd = false, songK = 0;
   var SONG_IN = 10, SONG_OUT = 1.6;          // açılma ve kısılma süresi (saniye)
   function songStep() {
-    if (document.hidden) return;
+    if (document.hidden || !song) return;
     songK = clamp(songK + (songEnd ? -.05 / SONG_OUT : songLive ? .05 / SONG_IN : 0), 0, 1);
-    song.volume = clamp(G.musicVolume === undefined ? .35 : +G.musicVolume, 0, 1) * songK * songK;
+    song.volume = clamp(songVol, 0, 1) * songK * songK;
     song.muted = !songLive || !Sound.isOn();
     if (songEnd && songK <= 0) { clearInterval(songTimer); songTimer = 0; song.pause(); }
   }
   // tarayıcı izin versin diye tıklama anında sessizce açılır, songBegin ile baştan duyulur
   function songOn() {
-    if (!G.music) return;
-    if (!song) { song = new Audio('music/' + encodeURIComponent(G.music)); song.loop = true; }
+    // yıldızlı sahnenin kendi şarkısı varsa o çalar (content.js: gece.music)
+    var own = mode === 'gece' && window.CONTENT.gece.music, S = own ? window.CONTENT.gece : G;
+    if (song) song.pause();
+    song = null;
+    if (!S.music) return;
+    song = songs[S.music];
+    if (!song) { song = songs[S.music] = new Audio('music/' + encodeURIComponent(S.music)); song.loop = true; }
+    songVol = S.musicVolume === undefined ? .35 : +S.musicVolume;
     songLive = songEnd = false; songK = 0; song.volume = 0; song.muted = true;
     var p = song.play(); if (p && p.catch) p.catch(function () {});   // dosya yoksa sahne şarkısız sürer
     if (!songTimer) songTimer = setInterval(songStep, 50);
@@ -747,7 +763,9 @@
     if (document.hidden) song.pause(); else { var p = song.play(); if (p && p.catch) p.catch(function () {}); }
   });
 
-  function start() {
+  function start(kind) {
+    mode = kind === 'gece' && N ? 'gece' : 'mektup';
+    if (night) night.hide();
     if (!G.soundEffects) Sound.hush(true);
     songOn();
     pop.hidden = true; msgBtn.setAttribute('aria-expanded', 'false');
@@ -757,12 +775,12 @@
     letterEl.className = 'gift-letter'; letterEl.scrollTop = scrollY = scrollGoal = 0;
     [say, hint, tag, exitBtn].forEach(function (e) { e.classList.remove('on'); });
     stage.classList.remove('can-tap');
-    say.textContent = G.say || ''; tag.firstChild.textContent = G.tag || ''; exitBtn.textContent = G.exit || 'Siteye dön';
+    say.textContent = G.say || ''; stage.classList.toggle('gece', mode === 'gece'); tag.firstChild.textContent = G.tag || ''; exitBtn.textContent = G.exit || 'Siteye dön';
     $('giftLetterFull').textContent = '';
     wish.textContent = '';
     chars = buildText(textEl, G.letter, G.letterEnd);
     ci = 0; typing = false; wait = null; jobs = []; clock = 0; last = 0; scene = 'bunny';
-    gardenAt = endAt = bunnyIn = bunnyOut = envIn = openAt = -1; hopAt = -9; aura = 0; glow = 1; builtFor = 0;
+    gardenAt = endAt = bunnyIn = bunnyOut = envIn = openAt = -1; hopAt = -9; aura = 0; glow = 1; builtFor = 0; nightK = 0;
     void stage.offsetWidth;
     stage.classList.add('on');
     document.body.classList.add('gift-open');
@@ -774,6 +792,12 @@
     var ok = initGL();
     resize();
     var fonts = document.fonts && document.fonts.load ? document.fonts.load('700 40px Quicksand') : null;
+    if (mode === 'gece') {
+      scene = 'gece'; chars = [];
+      if (!night) night = TV.gece(engine);
+      Promise.resolve(fonts).catch(function () {}).then(function () { return night.begin(ok); }).catch(function (e) { console.error(e); }).then(function () { window.requestAnimationFrame(frame); });
+      return;
+    }
     Promise.resolve(fonts).catch(function () {}).then(function () {
       if (!ok) return;
       return makeBunny().then(function () { makeEnvelope(); makeAir(); makeSparks(); });
@@ -846,28 +870,29 @@
     after(FL.bow, function () { Sound.twinkle(); });
     after(FL.tag, function () { place(); tag.classList.add('on'); Sound.twinkle(); });
     after(FL.shine - .15, function () { if (gl) burst(apply(bouquetM(clock, calm ? 0 : 1, -1), [0, .3, .5]), 90, 1.5, [1, .86, .93], .05); [784, 988, 1175, 1568, 2093].forEach(function (f, i) { Sound.bell(f, i * .11, .07); }); });
-    after(FL.wish, function () {
-      var w = buildText(wish, G.wish || ''), i = 0;
-      wish.innerHTML = '';
-      var words = []; w.forEach(function (c) { var p = c.el.parentNode; if (words.indexOf(p) < 0) words.push(p); });
-      words.forEach(function (p, k) { if (k) wish.appendChild(document.createTextNode(' ')); wish.appendChild(p); });
-      (function next() {
-        if (scene !== 'bouquet') return;
-        if (i < w.length) { w[i++].el.classList.add('on'); if (i % 2) Sound.tick(); after(.065, next); return; }
-        after(.3, function () {
-          words[words.length - 1].insertAdjacentHTML('beforeend', '<svg viewBox="0 0 24 22" role="img" aria-label="beyaz kalp"><path d="M12 21C4 15 1 11 1 7a5.5 5.5 0 0 1 11-1.6A5.5 5.5 0 0 1 23 7c0 4-3 8-11 14z"/></svg>');
-          Sound.done(); markRead();
-        });
-        after(2.8, function () { exitBtn.classList.add('on'); });
-      })();
-    });
+    after(FL.wish, function () { writeWish(G.wish || '', 'bouquet'); });
+  }
+  function writeWish(text, sc) {
+    var w = buildText(wish, text), i = 0;
+    wish.innerHTML = '';
+    var words = []; w.forEach(function (c) { var p = c.el.parentNode; if (words.indexOf(p) < 0) words.push(p); });
+    words.forEach(function (p, k) { if (k) wish.appendChild(document.createTextNode(' ')); wish.appendChild(p); });
+    (function next() {
+      if (scene !== sc) return;
+      if (i < w.length) { w[i++].el.classList.add('on'); if (i % 2) Sound.tick(); after(.065, next); return; }
+      after(.3, function () {
+        if (words.length) words[words.length - 1].insertAdjacentHTML('beforeend', '<svg viewBox="0 0 24 22" role="img" aria-label="beyaz kalp"><path d="M12 21C4 15 1 11 1 7a5.5 5.5 0 0 1 11-1.6A5.5 5.5 0 0 1 23 7c0 4-3 8-11 14z"/></svg>');
+        Sound.done(); markRead();
+      });
+      after(2.8, function () { exitBtn.classList.add('on'); });
+    })();
   }
   function rand(a, b) { return a + Math.random() * (b - a); }
 
   function markRead() {
-    wasRead = true;
-    try { localStorage.setItem(KEY, '1'); } catch (e) {}
-    msgBtn.classList.remove('unread'); label();
+    if (mode === 'gece') nightRead = true; else wasRead = true;
+    try { localStorage.setItem(mode === 'gece' ? NKEY : KEY, '1'); } catch (e) {}
+    msgBtn.classList.toggle('unread', unread()); label(); drawPast();
   }
   function leave() {
     if (!running || scene === 'leave') return;
@@ -897,14 +922,15 @@
   function frame(ts) {
     if (!running) return;
     var raw = last ? (ts - last) / 1000 : .016, dt = clamp(raw, 0, .05);
-    last = ts; clock += dt;
+    last = ts; clock += dt; frameDt = dt;
     for (var i = 0; i < jobs.length; i++) if (jobs[i].t <= clock) { var j = jobs.splice(i--, 1)[0]; j.f(); }
     if (typing) typeStep();
     if (typing) { scrollY += (scrollGoal - scrollY) * Math.min(1, dt * 2.5); letterEl.scrollTop = scrollY; }
     // yavaş bilgisayarda çözünürlüğü düşür, akıcılık kalsın
     slow = raw > .030 && raw < .3 ? slow + 1 : Math.max(0, slow - 1);
     if (slow > 45 && scale > .6) { scale *= .75; slow = 0; resize(); }
-    if (gl) { try { render(dt); } catch (e) { console.error(e); gl = null; } }
+    if (mode === 'gece') night.step();
+    if (gl) { try { (mode === 'gece' ? night.render : render)(dt); } catch (e) { console.error(e); gl = null; } }
     window.requestAnimationFrame(frame);
   }
 
@@ -1057,13 +1083,35 @@
   /* ------------------------------------------------------------------
      Olaylar
   ------------------------------------------------------------------ */
-  function label() { msgBtn.setAttribute('aria-label', wasRead ? 'Tavşanın getirdiği mesajı tekrar oku' : 'Tavşan sana seslenmek istiyor, 1 yeni mesaj'); }
-  $('msgTease').textContent = G.tease || ''; $('msgGo').textContent = G.teaseButton || 'Mesaja git';
+  function unread() { return N ? !nightRead : !wasRead; }
+  function label() { msgBtn.setAttribute('aria-label', !unread() ? 'Tavşanın getirdiği mesajı tekrar oku' : 'Tavşan sana seslenmek istiyor, 1 yeni mesaj'); }
+  $('msgTease').textContent = (N || G).tease || ''; $('msgGo').textContent = (N || G).teaseButton || 'Mesaja git';
+  /* geçmiş mesajlar: yeni mesaj gelince eskisi silinmez, burada durur. Yenisi de okununca eklenir */
+  var past = $('pastSec'), pastList = $('pastList'), PC = window.CONTENT.gecmis || {};
+  function drawPast() {
+    var items = [];
+    if (N && nightRead) items.push(['gece', N]);
+    if (N || wasRead) items.push(['mektup', G]);
+    pastList.textContent = '';
+    items.forEach(function (it) {
+      var li = document.createElement('li'), b = document.createElement('button'), t = document.createElement('strong'), d = document.createElement('span');
+      b.type = 'button'; b.className = 'past-card ' + it[0];
+      t.textContent = it[1].title || 'Mesaj'; d.textContent = it[1].date || '';
+      b.innerHTML = '<i class="past-env" aria-hidden="true">' + (it[0] === 'gece' ? '☾' : '♥') + '</i>';
+      b.appendChild(t); b.appendChild(d); b.addEventListener('click', function () { start(it[0]); });
+      li.appendChild(b); pastList.appendChild(li);
+    });
+    past.hidden = !items.length;
+    if (N) $('msgOld').hidden = !items.length;
+  }
+  TV.setText($('pastTitle'), PC.title || 'Geçmiş mesajlar'); TV.setText($('pastSub'), PC.sub || '');
+  if (N) { $('msgOld').textContent = PC.title || 'Geçmiş mesajlar'; $('msgOld').addEventListener('click', function () { closePop(); past.scrollIntoView({ behavior: calm ? 'auto' : 'smooth', block: 'center' }); }); }
+  drawPast();
   label();
   msgBtn.hidden = false;
-  msgBtn.classList.toggle('unread', !wasRead);
+  msgBtn.classList.toggle('unread', unread());
   document.addEventListener('tavsan-acildi', function () {
-    setTimeout(function () { msgBtn.classList.add('show'); if (!wasRead) Sound.twinkle(); }, 1600);
+    setTimeout(function () { msgBtn.classList.add('show'); if (unread()) Sound.twinkle(); }, 1600);
   });
   function closePop(focus) { if (pop.hidden) return; pop.hidden = true; msgBtn.setAttribute('aria-expanded', 'false'); if (focus) msgBtn.focus(); }
   msgBtn.addEventListener('click', function () {
@@ -1071,7 +1119,7 @@
     pop.hidden = false; msgBtn.setAttribute('aria-expanded', 'true');
     Sound.hop(); $('msgGo').focus({ preventScroll: true });
   });
-  $('msgGo').addEventListener('click', start);
+  $('msgGo').addEventListener('click', function () { start(N ? 'gece' : 'mektup'); });
   document.addEventListener('click', function (e) { if (!pop.hidden && !e.target.closest('.msg-pop, .msg-bunny')) closePop(); });
 
   function advance() { if (!wait) return; var f = wait; wait = null; hint.classList.remove('on'); stage.classList.remove('can-tap'); f(); }
@@ -1084,4 +1132,17 @@
   });
   window.addEventListener('pointermove', function (e) { mx = e.clientX / window.innerWidth * 2 - 1; my = 1 - e.clientY / window.innerHeight * 2; }, { passive: true });
   window.addEventListener('resize', function () { if (running) resize(); });
+
+  // gece.js bu motorla çizer
+  var engine = {
+    T: T, S: S, RX: RX, RY: RY, RZ: RZ, chain: chain, mix: mix, mix3: mix3, mul3: mul3, smooth: smooth, clamp: clamp, rr: rr, rnd: rnd, rand: rand, apply: apply, project: project,
+    Geo: Geo, bake: bake, layer: layer, draw: draw, HEART: HEART, STAR: STAR, DOT: DOT,
+    makeSparks: makeSparks, spark: spark, burst: burst, stepSparks: stepSparks, sparkG: function () { return sparks.g; },
+    after: after, buildText: buildText, writeWish: writeWish, songBegin: songBegin,
+    setScene: function (s) { scene = s; }, reseed: function (n) { seed = n; }, clock: function () { return clock; }, dt: function () { return frameDt; },
+    gl: function () { return gl; }, asp: function () { return asp; }, phone: function () { return phone; },
+    mouse: function () { ex += (mx - ex) * Math.min(1, frameDt * 2); ey += (my - ey) * Math.min(1, frameDt * 2); return [ex, ey]; },
+    look: function (g, a, y, n, pan) { glow = g; aura = a; auraY = y; nightK = n; nightPan = pan; },
+    upload: function (b, d) { gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferSubData(gl.ARRAY_BUFFER, 0, d); }
+  };
 })();

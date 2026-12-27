@@ -149,6 +149,8 @@ window.CONTENT = {
      Mektubu değiştirince id'yi 1 artır: "1" bildirimi yeniden çıkar. */
   gift: {
     id: 1,
+    title: "Gül bahçesi",                // "Geçmiş mesajlar" bölümünde görünen adı
+    date: "25 Aralık",
     tease: "Pişt, bi bakar mısın?",
     teaseButton: "Mesaja git",
     say: "Sana bi mesaj getirdim",
@@ -163,6 +165,54 @@ window.CONTENT = {
     soundEffects: false,                 // karanlık sahnede tıkırtı, zil gibi efektler. false: sadece şarkı
     musicVolume: 0.03,                   // 0 ile 1 arası
     words: ["tatlım", "panpinipon", "güzelim"]   // tavşanı, gülleri ve buketi ören kelimeler
+  },
+
+  /* ---------- Geçmiş mesajlar: tavşanın eskiden getirdikleri burada durur ---------- */
+  gecmis: {
+    title: "Geçmiş mesajlar",
+    sub: "Tavşanın getirdikleri burada. İstediğini yeniden aç."
+  },
+
+  /* ---------- Yıldızların altında: uzanıp konuşan iki tavşan ----------
+     konusma kısmına her satıra bir cümle yaz:
+       E: erkeğin cümlesi
+       K: kızın cümlesi
+       (el ele)       el ele tutuşurlar
+       (yıldız)       bir yıldız kayar
+       (kızarır)      yanakları kızarır
+       (gülerler)     gözleri kapanıp gülerler
+       Son yazı: yıldızlar ayda birleşip patladıktan sonra çıkan cümle (beyaz kalp kendiliğinden gelir)
+     konusma boşsa bu sahne çıkmaz, tavşan yine eski mektubu getirir.
+     Konuşmayı değiştirince id'yi 1 artır: "1" bildirimi yeniden çıkar. */
+  gece: {
+    id: 1,
+    tease: "Pişt, bir şey daha var",
+    teaseButton: "Gel bak",
+    title: "Yıldızların altında",         // "Geçmiş mesajlar" bölümünde görünen adı
+    date: "",
+    speed: 42,                           // bir harfin süresi (milisaniye)
+    wait: 1.5,                           // cümle bitince bekleme (saniye). Uzun cümlede kendiliğinden artar
+    music: "dandelions.mp3",             // bu sahnenin şarkısı. Dosyanın kendisi de çok kısıldı
+    musicVolume: 0.4,                    // 0 ile 1 arası. Biraz daha duyulsun istersen büyüt
+    konusma: `
+      E: Biliyor musun…
+      E: Seninle yatıp yıldızları izlemek çok huzur verici.
+      (yıldız)
+      E: Bazı şeyler istediğimiz gibi gitmeyebiliyor.
+      E: Özellikle elimizde olmayan sebepler yüzünden olması daha da can sıkıcı.
+      E: Ama beraber olduğumuz sürece ne yapıp edip istediğimiz her şeyi yapabiliriz.
+      E: Ben senin her zaman yanındayım güzelim. Seninle her şeye varım.
+      (kızarır)
+      E: Canın sıkkın oldu mu benim de canım sıkkın oluyor.
+      E: Sen anlatmasan bile ben sessizce yanında dururum.
+      E: Konuşmadan sarılırız. Uzaklara dalarız.
+      E: Sen konuşmadan ben seni yine anlarım.
+      (el ele)
+      E: Bir gün gelicek ve gerçekten de seninle beraber bu yıldızların altında uzanıcaz.
+      E: İstediğimiz kasaba hayatını yaşicaz. Herkesten uzak, sadece ikimiz.
+      E: Seni seviyorum tatlım.
+      Son yazı: Gökyüzündeki bütün yıldızlar birleşti, yine de senin kadar parlayamadı güzelim
+    `
   },
 
   /* ---------- Saklı tavşan ---------- */

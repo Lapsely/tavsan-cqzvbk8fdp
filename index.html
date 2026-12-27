@@ -90,6 +90,13 @@
       </div>
     </section>
 
+    <!-- Geçmiş mesajlar (gift.js doldurur) -->
+    <section class="sec past" id="pastSec" hidden>
+      <h2 id="pastTitle"></h2>
+      <p class="sub" id="pastSub"></p>
+      <ul class="past-list" id="pastList"></ul>
+    </section>
+
     <!-- 7. Kapanış -->
     <section class="sec closing" id="closing">
       <div class="closing-bunny"><div class="bunny-slot" data-bunny="heart"></div></div>
@@ -138,12 +145,14 @@
   <div class="msg-pop" id="msgPop" role="dialog" aria-labelledby="msgTease" hidden>
     <p id="msgTease"></p>
     <button class="btn" id="msgGo" type="button"></button>
+    <button class="msg-old" id="msgOld" type="button" hidden></button>
   </div>
 
   <!-- Karanlık sahne: harflerden tavşan, mektup, gül bahçesi, buket (gift.js) -->
   <div class="gift" id="gift" role="dialog" aria-modal="true" aria-label="Sana bir mesaj var" tabindex="-1" hidden>
     <canvas id="giftCanvas" aria-hidden="true"></canvas>
     <p class="gift-say" id="giftSay" role="status"></p>
+    <div class="gift-say gece-say" id="geceSay" role="status"><div></div></div>
     <div class="gift-letter" id="giftLetter">
       <p class="sr-only" id="giftLetterFull"></p>
       <div class="gift-text" id="giftText" aria-hidden="true"></div>
@@ -175,6 +184,7 @@
 
   <script src="content.js"></script>
   <script src="script.js"></script>
+  <script src="gece.js"></script>
   <script src="gift.js"></script>
 </body>
 </html>

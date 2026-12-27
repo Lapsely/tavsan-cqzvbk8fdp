@@ -177,6 +177,20 @@ Bilmen gerekenler:
 Mektup ilk okunuşta atlanamaz. Sonraki açılışlarda yazı hazır gelir.
 İlk hâlini yeniden görmek için: `F12` → Application → Local Storage → `tavsan-mesaj-1` sil, sayfayı yenile.
 
+## Yıldızların altında (uzanıp konuşan tavşanlar)
+
+`content.js` içindeki `gece` bölümü. Tavşan bildirimi artık bu sahneyi açar, eski mektup "Geçmiş mesajlar" bölümünde durur.
+
+| Alan | Ne işe yarar |
+|---|---|
+| `konusma` | Her satıra bir cümle. `E:` erkek, `K:` kız. Araya `(el ele)`, `(yıldız)`, `(kızarır)`, `(gülerler)` yazılabilir. `Son yazı:` patlamadan sonra çıkar |
+| `id` | Konuşmayı değiştirince 1 artır, "1" bildirimi yeniden çıkar |
+| `title`, `date` | "Geçmiş mesajlar" bölümündeki adı ve tarihi |
+| `speed`, `wait` | Harf hızı (milisaniye) ve cümle sonunda bekleme (saniye). Konuşma kendiliğinden akar, dokunarak geçilmez |
+| `music`, `musicVolume` | Bu sahnenin şarkısı ve sesi. Boş bırakırsan mektubun şarkısı çalar |
+
+"Geçmiş mesajlar" bölümünün başlığı ve alt yazısı `gecmis` içinde.
+
 ## Sesler ve animasyonlar
 
 - Karanlık sahnede ses efektleri susar, sadece şarkı çalar. Orada da efekt istersen `content.js` içindeki `gift` bölümünde `soundEffects: true` yap.
