@@ -161,7 +161,7 @@ window.CONTENT = {
     tag: "Senin için",
     wish: "Dünyanın en güzel ve tatlı kızına",   // sonuna beyaz kalp kendiliğinden gelir
     exit: "Siteye dön",
-    music: "sarki.mp3",                  // arka plan şarkısı: dosyayı music/ klasörüne koy, adını yaz ("sarki.mp3"). Boşsa şarkı yok
+    music: "",                           // arka plan şarkısı: dosyayı music/ klasörüne koy, adını yaz ("sarki.mp3"). Boşsa şarkı yok
     soundEffects: false,                 // karanlık sahnede tıkırtı, zil gibi efektler. false: sadece şarkı
     musicVolume: 0.03,                   // 0 ile 1 arası
     words: ["tatlım", "panpinipon", "güzelim"]   // tavşanı, gülleri ve buketi ören kelimeler
